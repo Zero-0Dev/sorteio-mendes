@@ -1,0 +1,235 @@
+@font-face {
+  font-family: "Raleway";
+  src: url("../assets/fontes/raleway.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+}
+
+:root {
+  --vinho: #631027;        /* cor do logo */
+  --vinho-fundo: #430818;
+  --vinho-claro: #8a2f48;
+  --ouro: #ecc06c;
+  --ouro-luz: #ffe9b8;
+  --grafite: #2b2527;
+  --cinza: #6d6568;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Raleway", "Segoe UI", sans-serif;
+  font-feature-settings: "lnum", "tnum";   /* a Raleway usa algarismos antigos por padrão */
+  color: var(--grafite);
+  background: #fff;
+  -webkit-text-size-adjust: 100%;
+}
+
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 3px; }
+
+.so-leitor {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Painel branco à esquerda, guirlanda à direita */
+.pagina {
+  --margem: clamp(1.5rem, 3vw, 4.5rem);
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  grid-template-columns: minmax(20rem, 34%) 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "marca palco" "comando palco" "saidos palco" "rodape palco";
+}
+
+.marca { grid-area: marca; padding: clamp(1.25rem, 4vh, 3.5rem) var(--margem) 0; }
+.marca img { display: block; width: clamp(9rem, 15vw, 19rem); height: auto; }
+
+.comando { grid-area: comando; padding: clamp(1.25rem, 5.5vh, 4.5rem) var(--margem) 0; }
+
+h1 {
+  font-size: clamp(2rem, 3.7vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -.02em;
+  color: var(--vinho);
+}
+
+.sortear {
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--vinho);
+  font-weight: 700;
+  transition: background .2s, transform .1s;
+}
+.sortear:hover { background: var(--vinho-claro); }
+.sortear:active { transform: scale(.98); }
+.sortear[aria-disabled="true"] { background: #e9e3e5; color: var(--cinza); cursor: default; transform: none; }
+
+.comando .sortear {
+  width: 100%;
+  margin-top: clamp(1rem, 3.5vh, 2.5rem);
+  padding: .8em 1em;
+  font-size: clamp(1.15rem, 1.6vw, 2rem);
+}
+
+.saidos {
+  grid-area: saidos;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 4vh, 3rem) var(--margem) 0;
+}
+.saidos-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.saidos h2 { font-size: clamp(1rem, 1.15vw, 1.5rem); font-weight: 700; }
+.saidos p { font-size: clamp(1rem, 1.15vw, 1.5rem); color: var(--cinza); white-space: nowrap; font-weight: 500; }
+
+.lista {
+  list-style: none;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+  margin-top: clamp(.5rem, 1.5vh, 1.25rem);
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(.1rem, .5vh, .5rem) 0;
+  font-size: clamp(1rem, min(1.45vw, 2.7vh), 1.9rem);
+  font-weight: 700;
+}
+.lista li { display: grid; place-items: center; }
+.lista span { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; }
+.lista li:first-child span { background: var(--vinho); color: #fff; }
+
+.rodape {
+  grid-area: rodape;
+  display: flex;
+  gap: 1.5rem;
+  padding: clamp(.5rem, 2vh, 1.5rem) var(--margem) clamp(.75rem, 2.5vh, 2rem);
+}
+.discreto {
+  border: 0;
+  background: none;
+  padding: .5rem 0;
+  min-height: 2.75rem;
+  color: var(--cinza);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.discreto:hover { color: var(--vinho); text-decoration: underline; text-underline-offset: .25em; }
+
+/* Guirlanda: 80 bolas em dois anéis; as que já saíram viram enfeite dourado */
+.palco {
+  grid-area: palco;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  color: #fff;
+  background:
+    repeating-radial-gradient(circle at 118% -12%, transparent 0 4.2rem, rgb(255 255 255 / .045) 4.2rem calc(4.2rem + 1.5px)),
+    radial-gradient(circle at 50% 50%, #7a1a35 0%, var(--vinho) 42%, var(--vinho-fundo) 100%);
+}
+.brilho { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+.guirlanda {
+  --lado: min(96cqw, 96cqh);
+  position: relative;
+  width: var(--lado);
+  height: var(--lado);
+}
+.bola {
+  position: absolute;
+  width: 5.7%;
+  height: 5.7%;
+  margin: -2.85% 0 0 -2.85%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--lado) * .0265);
+  font-weight: 700;
+  color: rgb(255 255 255 / .82);
+  background: rgb(255 255 255 / .1);
+}
+.bola.saiu {
+  color: var(--vinho-fundo);
+  font-weight: 800;
+  background: radial-gradient(circle at 34% 28%, var(--ouro-luz) 0%, var(--ouro) 46%, #c78f35 100%);
+}
+/* argolinha do enfeite, voltada para fora */
+.bola.saiu::before {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 15%;
+  border-radius: 2px;
+  background: var(--ouro-luz);
+  transform: rotate(var(--giro)) translateY(-370%);
+}
+.bola.luz { background: #fff; color: var(--vinho); box-shadow: 0 0 calc(var(--lado) * .03) rgb(255 255 255 / .75); }
+.bola.saiu.luz { background: #fff; }
+.bola.atual { transform: scale(1.32); z-index: 1; box-shadow: 0 0 calc(var(--lado) * .035) rgb(255 220 150 / .8); }
+
+.centro {
+  position: absolute;
+  inset: 16%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-size: calc(var(--lado) * .4);
+}
+.centro.espera { font-size: calc(var(--lado) * .15); }
+.centro.fim { font-size: calc(var(--lado) * .085); line-height: 1.12; letter-spacing: -.01em; }
+.centro.girando { color: rgb(255 255 255 / .5); }
+.centro.revelado { animation: revela .7s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes revela { from { transform: scale(.62); } to { transform: none; } }
+
+/* Confirmação */
+.confirma {
+  margin: auto;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 0;
+  border-radius: 1rem;
+  color: var(--grafite);
+}
+.confirma::backdrop { background: rgb(40 4 14 / .7); }
+.confirma h2 { font-size: 1.6rem; font-weight: 800; color: var(--vinho); }
+.confirma p { margin-top: .75rem; font-size: 1.1rem; line-height: 1.5; }
+.confirma-acoes { display: flex; justify-content: flex-end; gap: 1.5rem; margin-top: 1.75rem; }
+.confirma .sortear { padding: .7em 1.5em; }
+
+/* Celular e telas em pé */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .pagina {
+    --margem: clamp(1.25rem, 5vw, 3.5rem);
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "marca" "palco" "comando" "saidos" "rodape";
+  }
+  .marca { padding-block: 1rem; }
+  .marca img { width: clamp(8rem, 26vw, 16rem); }
+  .palco { height: min(100vw, 62vh); height: min(100vw, 62dvh); }
+  .guirlanda { --lado: min(98cqw, 98cqh); }
+  .bola { font-size: calc(var(--lado) * .03); }
+  .comando { padding-top: 1.25rem; }
+  h1 { font-size: clamp(1.6rem, 7vw, 4rem); }
+  .comando .sortear { margin-top: 1rem; font-size: clamp(1.2rem, 3vw, 2rem); }
+  .lista { overflow: visible; font-size: clamp(1rem, 3vw, 1.9rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centro.revelado { animation: none; }
+  .sortear { transition: none; }
+}

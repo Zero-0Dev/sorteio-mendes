@@ -1,42 +1,9 @@
-# Sorteio Corporativo
+# Sorteio de fim de ano
 
-Sistema estático de sorteios com experiência de alto impacto visual.
+Página estática que sorteia números de 1 a 80, sem repetir. Funciona sem internet depois de aberta, ou abrindo `index.html` direto do computador.
 
-## Funcionalidades
+- `js/sorteio.js`: escolha do número (`crypto.getRandomValues`, sem viés) e gravação no navegador
+- `js/tela.js`: guirlanda, animação e controles
+- `testes/`: `node --test testes/sorteio.test.js`
 
-- Sorteio aleatório com contagem regressiva, roleta de nomes e revelação do prêmio.
-- Painel de controle para edição instantânea da lista de participantes.
-- Histórico de ganhadores (persistido localmente no navegador).
-- Backup e restauração dos dados via arquivo JSON.
-- Cadastro manual de ganhadores.
-- Overlay fullscreen para print dos ganhadores do dia.
-- Modo Tela Cheia nativo.
-
-## Estrutura do Projeto
-
-```
-├── index.html                  Página principal
-├── css/
-│   ├── style.css               Ponto de entrada (importa os demais)
-│   ├── variables.css           Cores, fontes e tokens de design
-│   ├── base.css                Reset, body e sistema de telas
-│   ├── components.css          Botões, inputs, tabs, listas
-│   ├── screens.css             Telas do fluxo de sorteio
-│   ├── modals.css              Modais, overlays e painel de controle
-│   └── responsive.css          Ajustes para telas menores
-├── js/
-│   └── script.js               Aplicação (Storage → DOM → UI → Sorteio → Effects)
-└── assets/
-    └── imagens/                Logo e imagem do prêmio
-```
-
-## Tecnologias
-
-- HTML5
-- CSS3
-- JavaScript (Vanilla)
-
-## Execução
-
-Abra `index.html` em qualquer navegador moderno.
-Compatível com deploy via GitHub Pages.
+A versão anterior está na tag `campanha-agasalho-2026`.

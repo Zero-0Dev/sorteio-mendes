@@ -1,177 +1,59 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sorteio de Camisetas - Mendes Holler</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorteio de fim de ano | Mendes Holler</title>
+  <meta name="theme-color" content="#631027">
+  <link rel="icon" type="image/png" href="assets/marca/icone.png">
+  <link rel="preload" href="assets/fontes/raleway.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css?v=1">
 </head>
 <body>
-    
-    <section id="home-screen" class="screen active">
-        <canvas id="glow-canvas"></canvas>
-        <div id="snow-container"></div>
-        <div class="bg-winter"></div>
+  <main class="pagina">
+    <header class="marca">
+      <img src="assets/marca/logo-mendes-holler.png" width="500" height="198" alt="Mendes Holler">
+    </header>
 
-        <div class="logo-container">
-            <img src="assets/imagens/logo.jpg" alt="Mendes Holler Logo" class="main-logo">
-        </div>
-        
-        <div class="campaign-title">
-            <div class="shield-watermark">
-                <img src="assets/imagens/exercito_salvacao_clean.png" alt="" class="shield-watermark-img">
-            </div>
-            <h2 class="brush-text">CAMPANHA</h2>
-            <h3 class="gold-text">DO AGASALHO</h3>
-            <p class="campaign-phrase">🫶 O frio chega para todos, mas o calor da solidariedade também pode chegar!</p>
-            <p class="subtitle">Ao doar agasalhos, você concorre!</p>
-        </div>
-
-        <div class="stats">
-            <p>Participantes na urna: <span id="participant-count">0</span></p>
-        </div>
-
-        <button id="btn-sortear" class="btn-primary">
-            <span class="btn-icon">🎁</span> SORTEAR
-        </button>
-        
-        <div class="footer-text">
-            <p>Juntos, dentro e fora de campo, fazemos a diferença!</p>
-        </div>
-
-        <div class="charity-badge-container">
-            <img src="assets/imagens/exercito_salvacao_clean.png" alt="Exército da Salvação" class="charity-badge-img">
-        </div>
-
-        <div class="prize-side-container">
-            <img src="assets/imagens/camisa_brasil_clean.png" alt="Prêmio" class="prize-side-img">
-        </div>
+    <section class="palco" aria-label="Números de 1 a 80">
+      <canvas class="brilho" id="brilho" aria-hidden="true"></canvas>
+      <div class="guirlanda" id="guirlanda">
+        <div class="bolas" id="bolas" aria-hidden="true"></div>
+        <div class="centro" id="centro" aria-hidden="true"></div>
+      </div>
+      <p class="so-leitor" id="aviso" role="status" aria-live="assertive"></p>
     </section>
 
-    <section id="suspense-screen" class="screen hidden">
-        <div class="spotlight"></div>
-        <div id="countdown" class="giant-number">3</div>
+    <section class="comando">
+      <h1>Sorteio de fim&nbsp;de&nbsp;ano</h1>
+      <button class="sortear" id="sortear" type="button">Sortear número</button>
     </section>
 
-    <section id="draw-screen" class="screen hidden">
-        <div class="roulette-container">
-            <div id="roulette-names"></div>
-        </div>
-        <div class="glow-overlay"></div>
+    <section class="saidos" aria-labelledby="titulo-saidos">
+      <div class="saidos-topo">
+        <h2 id="titulo-saidos">Números sorteados</h2>
+        <p id="contagem">0 de 80</p>
+      </div>
+      <ol class="lista" id="lista" reversed></ol>
     </section>
 
-    <section id="gol-screen" class="screen hidden">
-        <h1 class="gol-text shake-animation">GOOOOOOL!</h1>
-    </section>
+    <footer class="rodape">
+      <button class="discreto" id="tela-cheia" type="button">Tela cheia</button>
+      <button class="discreto" id="reiniciar" type="button">Reiniciar</button>
+    </footer>
+  </main>
 
-    <section id="prize-reveal-screen" class="screen hidden">
-        <h2 class="pre-reveal-text">O PRÊMIO É...</h2>
-        <img src="assets/imagens/premio.png" alt="Camiseta do Brasil" class="reveal-prize-img">
-    </section>
-
-    <section id="winner-screen" class="screen hidden">
-        <canvas id="confetti-canvas"></canvas>
-        <div class="winner-content">
-            <h2 class="trophy-icon">🏆 PARABÉNS!</h2>
-            <h1 id="winner-name" class="winner-name glow-text">NOME</h1>
-            <p class="winner-subtitle">Você ganhou a camiseta exclusiva da campanha!</p>
-            
-            <button id="btn-novo-sorteio" class="btn-secondary mt-2">NOVO SORTEIO</button>
-        </div>
-    </section>
-
-    <div id="control-panel">
-        <button id="btn-fullscreen" class="btn-icon-only" title="Tela Cheia">⛶</button>
-        <button id="btn-config" class="btn-small">⚙️ Participantes</button>
-        <button id="btn-historico" class="btn-small">Ver Histórico</button>
+  <dialog class="confirma" id="confirma" aria-labelledby="confirma-titulo">
+    <h2 id="confirma-titulo">Reiniciar o sorteio?</h2>
+    <p id="confirma-texto"></p>
+    <div class="confirma-acoes">
+      <button class="discreto" id="cancelar" type="button" autofocus>Cancelar</button>
+      <button class="sortear" id="confirmar" type="button">Reiniciar</button>
     </div>
+  </dialog>
 
-    <div id="config-modal" class="modal hidden">
-        <div class="modal-content modal-content-wide">
-            <span class="close-btn" id="close-config">&times;</span>
-            <h2>Gestão de Participantes</h2>
-            
-            <div class="tabs">
-                <button class="tab-btn active" data-target="content-view">Urna</button>
-                <button class="tab-btn" data-target="content-edit">Editar Lista</button>
-                <button class="tab-btn" data-target="content-winners">Ganhadores</button>
-            </div>
-
-            <div id="content-view" class="tab-content active">
-                <p id="urn-count-text" style="margin-bottom: 15px; font-weight: bold; color: var(--color-gold);"></p>
-                <ul id="participants-view-list" class="styled-list"></ul>
-            </div>
-
-            <div id="content-edit" class="tab-content">
-                <p style="margin-bottom: 10px; font-size: 0.9rem; color: #aaa;">Cole sua lista (um nome por linha). Aspas, números e vírgulas são removidos automaticamente.</p>
-                <textarea id="participants-input" rows="8" placeholder="João Silva&#10;Maria Oliveira&#10;Carlos Eduardo"></textarea>
-                <button id="btn-save-participants" class="btn-secondary" style="width: 100%; margin-top: 15px;">Atualizar Urna</button>
-                
-                <div class="manual-winner-section">
-                    <h4>🏆 Registrar Ganhador Anterior</h4>
-                    <p style="font-size: 0.8rem; color: #888; margin-bottom: 8px;">Adicione quem já ganhou em sorteios passados. Essa pessoa será automaticamente excluída dos próximos sorteios.</p>
-                    <div class="manual-winner-form">
-                        <input type="text" id="edit-manual-winner-name" placeholder="Nome completo do ganhador" class="input-dark">
-                        <input type="text" id="edit-manual-winner-date" placeholder="dd/mm/aaaa" class="input-dark input-short">
-                        <button id="btn-edit-add-winner" class="btn-backup">Adicionar</button>
-                    </div>
-                </div>
-
-                <div class="backup-section">
-                    <h4>💾 Backup dos Dados</h4>
-                    <div class="backup-buttons">
-                        <button id="btn-export-backup" class="btn-backup">📥 Exportar Backup</button>
-                        <button id="btn-import-backup" class="btn-backup">📤 Importar Backup</button>
-                    </div>
-                    <p class="backup-hint">Exporte para salvar um arquivo .json com todos os participantes e ganhadores. Importe para restaurar.</p>
-                </div>
-                <input type="file" id="import-file-input" accept=".json" style="display: none;">
-            </div>
-
-            <div id="content-winners" class="tab-content">
-                <div id="winners-by-date"></div>
-                <button id="btn-show-winners-overlay" class="btn-secondary" style="width: 100%; margin-top: 15px;">Mostrar na Tela (para print)</button>
-                
-                <div class="manual-winner-section">
-                    <h4>✏️ Registrar Ganhador Manualmente</h4>
-                    <div class="manual-winner-form">
-                        <input type="text" id="manual-winner-name" placeholder="Nome completo do ganhador" class="input-dark">
-                        <input type="text" id="manual-winner-date" placeholder="dd/mm/aaaa" class="input-dark input-short">
-                        <button id="btn-add-manual-winner" class="btn-backup">Adicionar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="history-modal" class="modal hidden">
-        <div class="modal-content">
-            <span class="close-btn" id="close-history">&times;</span>
-            <h2>Ganhadores</h2>
-            <ul id="history-list">
-            </ul>
-            <p class="history-note">* Os sorteios são salvos apenas localmente (neste computador/navegador).</p>
-            <button id="btn-clear-history" class="btn-small" style="margin-top: 15px; width: 100%; background: #550000;">Limpar Histórico</button>
-        </div>
-    </div>
-
-    <div id="winners-overlay" class="winners-overlay hidden">
-        <button id="btn-close-overlay" class="overlay-close-btn">&times;</button>
-        <div class="overlay-card">
-            <img src="assets/imagens/logo.jpg" alt="Mendes Holler" class="overlay-logo">
-            <h2 class="overlay-title">GANHADORES DO DIA</h2>
-            <p id="overlay-date" class="overlay-date"></p>
-            <div id="overlay-winners-list" class="overlay-winners"></div>
-            <p class="overlay-footer">Parabéns! Entre em contato conosco para retirar seu prêmio! 🏆</p>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="js/script.js"></script>
+  <noscript>Ative o JavaScript para usar o sorteio.</noscript>
+  <script src="js/sorteio.js?v=1"></script>
+  <script src="js/tela.js?v=1"></script>
 </body>
 </html>
