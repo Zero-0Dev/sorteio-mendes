@@ -14,6 +14,7 @@
 
   const bolas = [];
   let ocupado = false;
+  let sincronizar = false;  // outra aba mudou o sorteio durante a animação
 
   /* ---------- desenho ---------- */
 
@@ -52,9 +53,11 @@
       item.append(numero);
       return item;
     }));
+    $('lista').classList.toggle('cheia', saidos.length > 50);
     $('lista').scrollTop = 0;
     $('contagem').textContent = saidos.length + ' de ' + TOTAL;
     $('reiniciar').hidden = saidos.length === 0;
+    $('sem-salvar').hidden = sorteio.persistente();
 
     if (ultimo) mostrarCentro(ultimo);
     else mostrarCentro('1 a ' + TOTAL, 'espera');
@@ -74,7 +77,14 @@
     if (sorteio.restantes() === 0) { avisarFim(); return; }
 
     ocupado = true;
-    const numero = sorteio.sortear();   // já fica gravado antes da animação
+    let numero;
+    try {
+      numero = sorteio.sortear();   // já fica gravado antes da animação
+    } catch (erro) {
+      ocupado = false;
+      mostrarCentro('Este navegador não consegue sortear', 'fim');
+      throw erro;
+    }
     if (numero === null) { ocupado = false; desenhar(); avisarFim(); return; }
     desenharBotao();
     girarAte(numero, () => revelar(numero));
@@ -113,19 +123,20 @@
       if (t < 1) requestAnimationFrame(quadro);
       else terminar();
     }
+    setTimeout(terminar, duracao + 400);   // aba em segundo plano ou falha na animação não trava o sorteio
     requestAnimationFrame(quadro);
-    setTimeout(terminar, duracao + 400);   // aba em segundo plano não trava o sorteio
   }
 
   function revelar(numero) {
     desenhar();
     mostrarCentro(numero, 'revelado');
     $('aviso').textContent = 'Número sorteado: ' + numero;
-    if (!calmo.matches) soltarBrilho();
     setTimeout(() => {
       ocupado = false;
-      desenharBotao();
+      if (sincronizar) atualizar();
+      else desenharBotao();
     }, DESCANSO);
+    if (!calmo.matches) soltarBrilho();
   }
 
   function avisarFim() {
@@ -138,6 +149,7 @@
   function soltarBrilho() {
     const tela = $('brilho');
     const ctx = tela.getContext('2d');
+    if (!ctx) return;
     const escala = Math.min(devicePixelRatio || 1, 2);
     const w = tela.clientWidth, h = tela.clientHeight;
     tela.width = w * escala;
@@ -189,6 +201,7 @@
   // Espaço ou Enter sorteiam; tecla segurada conta uma vez só
   document.addEventListener('keydown', (e) => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     if ($('confirma').open) return;
     const alvo = e.target.closest && e.target.closest('button');
     if (alvo && alvo !== $('sortear')) return;
@@ -206,13 +219,18 @@
       : 'Os ' + q + ' números já sorteados serão apagados.';
     $('confirma').showModal();
   });
-  $('cancelar').addEventListener('click', () => $('confirma').close());
+  function fecharConfirma() {
+    if ($('confirma').open) $('confirma').close();
+    $('sortear').focus();   // o Espaço volta a sortear, em vez de reabrir a janela
+  }
+  $('cancelar').addEventListener('click', fecharConfirma);
+  $('confirma').addEventListener('cancel', (e) => { e.preventDefault(); fecharConfirma(); });
+  $('confirma').addEventListener('close', fecharConfirma);
   $('confirmar').addEventListener('click', () => {
     sorteio.reiniciar();
-    $('confirma').close();
-    $('aviso').textContent = 'Sorteio reiniciado';
+    fecharConfirma();
+    $('aviso').textContent = sorteio.persistente() ? 'Sorteio reiniciado' : $('sem-salvar').textContent;
     desenhar();
-    $('sortear').focus();
   });
 
   if (document.fullscreenEnabled) {
@@ -229,7 +247,16 @@
   }
 
   // outra aba sorteou ou reiniciou
-  addEventListener('storage', () => { if (!ocupado) { sorteio.reler(); desenhar(); } });
+  function atualizar() {
+    sincronizar = false;
+    if ($('confirma').open) fecharConfirma();   // a contagem do aviso ficou velha
+    sorteio.reler();
+    desenhar();
+  }
+  addEventListener('storage', () => {
+    if (ocupado) sincronizar = true;
+    else atualizar();
+  });
 
   montarGuirlanda();
   desenhar();
